@@ -1,0 +1,19 @@
+{
+  "name": "HITSTER Party PWA",
+  "short_name": "Hitster",
+  "description": "Zautomatyzowana gra muzyczna ze Spotify",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090a14",
+  "theme_color": "#090a14",
+  "lang": "pl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

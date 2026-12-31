@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#090a14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json?v=4" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
   <title>HITSTER Party</title>
   <style>
     :root {
@@ -208,7 +208,6 @@
       padding: 8px 12px;
     }
 
-    /* Top HUD in game */
     .hud {
       display: flex;
       justify-content: space-between;
@@ -221,7 +220,6 @@
       padding: 8px 12px;
     }
 
-    /* Spin & Category Banner */
     .cat-box {
       border-radius: 20px;
       padding: 26px 16px;
@@ -246,7 +244,6 @@
     }
     .cat-desc { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
 
-    /* Circular Timer */
     .timer-wrap {
       position: relative;
       width: 210px;
@@ -290,7 +287,6 @@
     .pulse-bars span:nth-child(5) { animation-delay: 0.2s; background: var(--pink); }
     @keyframes eq { from { height: 5px; } to { height: 26px; } }
 
-    /* Time Up Screen */
     .timeup-box {
       text-align: center;
       padding: 36px 16px;
@@ -301,7 +297,6 @@
     }
     .timeup-title { font-size: 2.3rem; color: var(--red); text-transform: uppercase; }
 
-    /* Reveal Card */
     .track-header { display: flex; gap: 12px; align-items: center; }
     .cover {
       width: 92px;
@@ -329,7 +324,6 @@
     .meta-v { font-size: 1.05rem; font-weight: 800; margin-top: 2px; word-break: break-word; }
     .meta-item.highlight .meta-v { font-size: 1.25rem; color: #fff; }
 
-    /* Score selector */
     .score-player {
       display: flex;
       justify-content: space-between;
@@ -718,7 +712,6 @@
 
   function playGong() {
     ensureAudio();
-    // Wyraźny dwutonowy buzzer/gong kończący odliczanie
     playTone(220, 0.75, 'sawtooth', 0.28, 0);
     playTone(164.81, 0.9, 'square', 0.22, 0.02);
     playTone(440, 0.6, 'triangle', 0.18, 0);
@@ -927,7 +920,7 @@
   }
 
   /* =========================================================
-     5. SPOTIFY DATA & PLAYBACK CONTROL
+     5. SPOTIFY DATA & PLAYBACK CONTROL (API 2026 /items)
   ========================================================= */
   async function initLoggedInSpotify() {
     updateAuthUI();
@@ -980,7 +973,8 @@
       }
       sel.innerHTML = all.map(p => {
         const tag = p.collaborative ? ' [Współtworzona]' : '';
-        return `<option value="${p.id}">${escapeHtml(p.name)}${tag} (${p.tracks?.total ?? 0})</option>`;
+        const total = p.items?.total ?? p.tracks?.total ?? '?';
+        return `<option value="${p.id}">${escapeHtml(p.name)}${tag} (${total})</option>`;
       }).join('');
     } catch (e) {
       sel.innerHTML = '<option value="">Błąd pobierania playlist</option>';
@@ -1001,16 +995,23 @@
     status.classList.remove('hidden');
 
     try {
-      const meta = await spotifyFetch(`https://api.spotify.com/v1/playlists/${playlistId}?fields=name`);
-      let url = `https://api.spotify.com/v1/playlists/${playlistId}/tracks?limit=100&fields=items(is_local,track(id,uri,name,duration_ms,artists(name),album(name,release_date,images))),next`;
+      let playlistName = 'Playlista Spotify';
+      try {
+        const meta = await spotifyFetch(`https://api.spotify.com/v1/playlists/${playlistId}?fields=name`);
+        if (meta?.name) playlistName = meta.name;
+      } catch (_) {}
+
+      let url = `https://api.spotify.com/v1/playlists/${playlistId}/items?limit=50`;
       const rawTracks = [];
 
       while (url) {
         const data = await spotifyFetch(url);
-        for (const item of (data.items || [])) {
-          const t = item.track;
-          if (!t || item.is_local || !t.uri || !t.album?.release_date) continue;
-          const year = parseInt(t.album.release_date.slice(0, 4), 10);
+        for (const entry of (data.items || [])) {
+          const t = entry.item || entry.track;
+          if (!t || entry.is_local || !t.uri || (t.type && t.type !== 'track')) continue;
+          const relDate = t.album?.release_date;
+          if (!relDate) continue;
+          const year = parseInt(relDate.slice(0, 4), 10);
           if (Number.isNaN(year)) continue;
           rawTracks.push({
             id: t.id,
@@ -1026,18 +1027,21 @@
         url = data.next;
       }
 
-      // Deduplikacja po ID utworu
       const uniqueMap = new Map(rawTracks.map(t => [t.id, t]));
       state.tracks = Array.from(uniqueMap.values());
       state.usedTrackIds.clear();
-      state.playlistName = meta?.name || 'Playlista Spotify';
+      state.playlistName = playlistName;
 
       $('track-count-badge').textContent = `${state.tracks.length} utworów`;
       status.className = 'status-bar ok';
       status.textContent = `Wczytano "${state.playlistName}" (${state.tracks.length} unikalnych utworów z rokiem wydania).`;
     } catch (e) {
       status.className = 'status-bar error';
-      status.textContent = `Błąd wczytywania playlisty: ${e.message}`;
+      if (playlistId.startsWith('37i9d')) {
+        status.textContent = 'Błąd Forbidden: playlisty Spotify (37i9d...) są zablokowane w API. Użyj własnej lub współtworzonej playlisty.';
+      } else {
+        status.textContent = `Błąd wczytywania playlisty: ${e.message}. Wymagana playlista własna lub współtworzona.`;
+      }
     }
   }
 
@@ -1274,18 +1278,12 @@
     badge.style.color = cat.color;
 
     const coverEl = $('rev-cover');
-    if (t.cover) {
-      coverEl.src = t.cover;
-      coverEl.style.display = 'block';
-    } else {
-      coverEl.src = './icon.svg';
-      coverEl.style.display = 'block';
-    }
+    coverEl.src = t.cover || './icon-512.png';
+    coverEl.style.display = 'block';
 
     $('rev-headline-title').textContent = t.name;
     $('rev-headline-artist').textContent = t.artist;
 
-    // Karty metadanych z podświetleniem aktywnej kategorii
     const items = [
       { id: 'exact_year',        label: 'Rok wydania',     val: String(t.year) },
       { id: 'decade',            label: 'Dekada',          val: decadeStr },
@@ -1436,14 +1434,12 @@
     `).join('');
   }
 
-  // Inicjalizacja pól
   $('client-id-input').value = state.clientId;
   $('redirect-uri-display').value = REDIRECT_URI;
   renderDifficultyPreview();
   renderSetupPlayers();
   updateAuthUI();
 
-  // Zdarzenia: Setup
   $('btn-copy-uri').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(REDIRECT_URI);
@@ -1538,7 +1534,6 @@
 
   $('btn-start-game').addEventListener('click', startNewGame);
 
-  // Zdarzenia: Play / TimeUp / Reveal / GameOver
   $('btn-abort-game').addEventListener('click', () => {
     if (!confirm('Zakończyć bieżącą rozgrywkę i wrócić do ustawień?')) return;
     clearRoundTimer();
@@ -1602,7 +1597,6 @@
     showScreen('screen-setup');
   });
 
-  // Rejestracja Service Worker + start OAuth
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }

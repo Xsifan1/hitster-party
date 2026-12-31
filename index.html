@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>HITSTER Party</title>
+  <style>
+    :root {
+      --bg: #090a14;
+      --surface: #131629;
+      --surface-2: #1c203b;
+      --border: #2a3058;
+      --text: #f3f5ff;
+      --muted: #98a2c7;
+      --pink: #ff2a85;
+      --cyan: #00f0ff;
+      --purple: #9d4edd;
+      --green: #1db954;
+      --amber: #ffb703;
+      --red: #ff3b5c;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(157, 78, 221, 0.2), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(0, 240, 255, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 500px;
+      padding: 16px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .screen { display: none; flex-direction: column; gap: 14px; }
+    .screen.active { display: flex; }
+
+    h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+    .brand {
+      text-align: center;
+      font-size: 2rem;
+      background: linear-gradient(90deg, var(--pink), var(--purple), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: -8px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label { font-size: 0.85rem; color: var(--muted); display: block; margin-bottom: 4px; }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--cyan); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink);
+      height: 6px;
+    }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .row > .shrink { flex: 0 0 auto; }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: transform 0.08s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border: none;
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.35);
+      font-size: 1.05rem;
+      padding: 15px;
+    }
+    .btn-spotify {
+      background: var(--green);
+      color: #06140b;
+      border: none;
+    }
+    .btn-cyan {
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+    }
+    .btn-danger {
+      background: rgba(255, 59, 92, 0.15);
+      border: 1px solid var(--red);
+      color: #ff8599;
+    }
+    .btn-sm { padding: 8px 10px; font-size: 0.82rem; border-radius: 10px; }
+
+    .pill-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pill {
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.88rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .pill.selected {
+      background: rgba(255, 42, 133, 0.18);
+      border-color: var(--pink);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255, 42, 133, 0.3);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-bar {
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      color: var(--cyan);
+      word-break: break-word;
+    }
+    .status-bar.error {
+      background: rgba(255, 59, 92, 0.12);
+      border-color: var(--red);
+      color: #ff99aa;
+    }
+    .status-bar.ok {
+      background: rgba(29, 185, 84, 0.12);
+      border-color: var(--green);
+      color: #7df2a8;
+    }
+
+    .player-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    /* Top HUD in game */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    /* Spin & Category Banner */
+    .cat-box {
+      border-radius: 20px;
+      padding: 26px 16px;
+      text-align: center;
+      border: 2px solid var(--cat-color, var(--cyan));
+      background: radial-gradient(circle at center, rgba(255,255,255,0.06), var(--surface));
+      box-shadow: 0 0 28px color-mix(in srgb, var(--cat-color, var(--cyan)) 35%, transparent);
+      transition: transform 0.12s ease;
+    }
+    .cat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .cat-name {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--cat-color, var(--cyan));
+      text-transform: uppercase;
+    }
+    .cat-desc { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+    /* Circular Timer */
+    .timer-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 6px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-svg { width: 210px; height: 210px; transform: rotate(-90deg); }
+    .timer-bg { fill: none; stroke: var(--surface-2); stroke-width: 12; }
+    .timer-fg {
+      fill: none;
+      stroke: var(--pink);
+      stroke-width: 12;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.1s linear, stroke 0.2s ease;
+    }
+    .timer-num {
+      position: absolute;
+      font-size: 3.6rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse-bars {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      height: 26px;
+      align-items: flex-end;
+    }
+    .pulse-bars span {
+      width: 6px;
+      border-radius: 4px;
+      background: var(--cyan);
+      animation: eq 0.7s infinite ease-in-out alternate;
+    }
+    .pulse-bars span:nth-child(2) { animation-delay: 0.15s; background: var(--pink); }
+    .pulse-bars span:nth-child(3) { animation-delay: 0.3s; background: var(--purple); }
+    .pulse-bars span:nth-child(4) { animation-delay: 0.45s; background: var(--cyan); }
+    .pulse-bars span:nth-child(5) { animation-delay: 0.2s; background: var(--pink); }
+    @keyframes eq { from { height: 5px; } to { height: 26px; } }
+
+    /* Time Up Screen */
+    .timeup-box {
+      text-align: center;
+      padding: 36px 16px;
+      border-radius: 22px;
+      border: 2px solid var(--red);
+      background: radial-gradient(circle, rgba(255, 59, 92, 0.2), var(--surface));
+      box-shadow: 0 0 36px rgba(255, 59, 92, 0.35);
+    }
+    .timeup-title { font-size: 2.3rem; color: var(--red); text-transform: uppercase; }
+
+    /* Reveal Card */
+    .track-header { display: flex; gap: 12px; align-items: center; }
+    .cover {
+      width: 92px;
+      height: 92px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .meta-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .meta-item.full { grid-column: 1 / -1; }
+    .meta-item.highlight {
+      border: 2px solid var(--cat-color, var(--cyan));
+      background: color-mix(in srgb, var(--cat-color, var(--cyan)) 16%, var(--surface-2));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--cat-color, var(--cyan)) 30%, transparent);
+    }
+    .meta-k { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+    .meta-v { font-size: 1.05rem; font-weight: 800; margin-top: 2px; word-break: break-word; }
+    .meta-item.highlight .meta-v { font-size: 1.25rem; color: #fff; }
+
+    /* Score selector */
+    .score-player {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .score-player.checked {
+      border-color: var(--green);
+      background: rgba(29, 185, 84, 0.16);
+    }
+    .badge-pts {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 183, 3, 0.18);
+      color: var(--amber);
+    }
+    .badge-pts.repeat {
+      background: rgba(152, 162, 199, 0.18);
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 4px; margin-top: 4px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .winner-card {
+      text-align: center;
+      padding: 24px 16px;
+      border-radius: 20px;
+      border: 2px solid var(--amber);
+      background: radial-gradient(circle, rgba(255, 183, 3, 0.2), var(--surface));
+      box-shadow: 0 0 32px rgba(255, 183, 3, 0.3);
+    }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SCREEN 1: SETUP -->
+  <section id="screen-setup" class="screen active">
+    <h1 class="brand">HITSTER PARTY</h1>
+    <div class="subtitle">Spotify Connect • 21 pkt do wygranej • Bez powtórek</div>
+
+    <div id="global-alert" class="status-bar hidden"></div>
+
+    <!-- Spotify Auth Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. Połączenie Spotify</span>
+        <span id="auth-badge" class="tag">Niepołączono</span>
+      </div>
+
+      <div id="auth-logged-out">
+        <label for="client-id-input">Spotify Client ID (z Developer Dashboard)</label>
+        <input type="text" id="client-id-input" placeholder="Wklej 32-znakowe Client ID" autocomplete="off" />
+
+        <div style="margin-top:8px;">
+          <label>Twój Redirect URI (wklej 1:1 w Spotify Dashboard)</label>
+          <div class="row">
+            <input type="text" id="redirect-uri-display" class="mono" readonly />
+            <button type="button" id="btn-copy-uri" class="btn-sm shrink">Kopiuj</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button type="button" id="btn-login-spotify" class="btn-spotify">Zaloguj przez Spotify</button>
+          <button type="button" id="btn-demo-mode" class="btn-cyan shrink">Tryb Demo</button>
+        </div>
+      </div>
+
+      <div id="auth-logged-in" class="hidden">
+        <div class="row">
+          <div id="user-info" class="status-bar ok">Zalogowano</div>
+          <button type="button" id="btn-logout" class="btn-danger btn-sm shrink">Wyloguj</button>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label for="device-select">Urządzenie odtwarzające (Spotify Connect)</label>
+          <div class="row">
+            <select id="device-select"><option value="">-- Kliknij Odśwież --</option></select>
+            <button type="button" id="btn-refresh-devices" class="btn-sm shrink">Odśwież</button>
+          </div>
+          <div style="font-size:0.74rem; color:var(--muted); margin-top:4px;">
+            Jeśli lista jest pusta: włącz na sekundę utwór w aplikacji Spotify na telefonie, spauzuj i kliknij Odśwież.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Playlist Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. Playlista</span>
+        <span id="track-count-badge" class="tag">0 utworów</span>
+      </div>
+
+      <div id="spotify-playlist-controls">
+        <label for="playlist-select">Twoje playlisty (w tym współtworzone)</label>
+        <div class="row">
+          <select id="playlist-select"><option value="">-- Zaloguj się, aby pobrać --</option></select>
+          <button type="button" id="btn-load-selected-pl" class="btn-cyan btn-sm shrink">Wczytaj</button>
+        </div>
+
+        <div style="margin-top:8px;">
+          <label for="playlist-link-input">Lub wklej link / URI dowolnej playlisty</label>
+          <div class="row">
+            <input type="text" id="playlist-link-input" placeholder="https://open.spotify.com/playlist/..." />
+            <button type="button" id="btn-load-link-pl" class="btn-cyan btn-sm shrink">Pobierz</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="playlist-status" class="status-bar hidden"></div>
+    </div>
+
+    <!-- Difficulty & Timer Card -->
+    <div class="card">
+      <div class="card-title"><span>3. Poziom trudności i czas</span></div>
+
+      <div class="pill-group" id="difficulty-group">
+        <div class="pill selected" data-diff="easy">Łatwy</div>
+        <div class="pill" data-diff="medium">Średni</div>
+        <div class="pill" data-diff="hard">Trudny</div>
+      </div>
+      <div id="diff-categories-preview" class="tags"></div>
+
+      <div style="margin-top:6px;">
+        <div class="row">
+          <label style="margin:0;">Czas odtwarzania fragmentu</label>
+          <strong id="duration-label" class="shrink" style="color:var(--pink);">20 s</strong>
+        </div>
+        <input type="range" id="duration-slider" min="10" max="30" step="1" value="20" />
+      </div>
+    </div>
+
+    <!-- Players Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>4. Gracze (cel: 21 pkt)</span>
+        <span class="tag">+3 nowa kat. / +1 kolejna</span>
+      </div>
+
+      <div class="row">
+        <input type="text" id="player-name-input" placeholder="Imię gracza..." maxlength="24" />
+        <button type="button" id="btn-add-player" class="btn-cyan shrink">+ Dodaj</button>
+      </div>
+      <div id="players-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+
+    <button type="button" id="btn-start-game" class="btn-primary">START GRY</button>
+  </section>
+
+  <!-- SCREEN 2: SPINNING / PLAYING -->
+  <section id="screen-play" class="screen">
+    <div class="hud">
+      <span id="hud-round">Runda 1</span>
+      <span id="hud-pool">Pula: 0</span>
+      <button type="button" id="btn-abort-game" class="btn-danger btn-sm" style="padding:4px 8px;">Zakończ</button>
+    </div>
+
+    <div id="play-error" class="status-bar error hidden"></div>
+
+    <div id="cat-banner" class="cat-box">
+      <div class="cat-label" id="cat-state-label">Losowanie kategorii...</div>
+      <div class="cat-name" id="cat-name">---</div>
+      <div class="cat-desc" id="cat-desc"></div>
+    </div>
+
+    <div id="playing-panel" class="card hidden" style="align-items:center;">
+      <div class="timer-wrap">
+        <svg class="timer-svg" viewBox="0 0 210 210">
+          <circle class="timer-bg" cx="105" cy="105" r="92"></circle>
+          <circle id="timer-arc" class="timer-fg" cx="105" cy="105" r="92"></circle>
+        </svg>
+        <div id="timer-text" class="timer-num">20</div>
+      </div>
+
+      <div class="pulse-bars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div style="font-size:0.85rem; color:var(--muted);">Zapisujcie odpowiedzi na kartkach!</div>
+
+      <div class="row" style="width:100%; margin-top:8px;">
+        <button type="button" id="btn-skip-track" class="btn-cyan">Pomiń / inny utwór</button>
+        <button type="button" id="btn-force-stop" class="btn-danger shrink">Stop teraz</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: TIME UP -->
+  <section id="screen-timeup" class="screen">
+    <div class="hud">
+      <span id="timeup-round">Runda 1</span>
+      <span id="timeup-cat">Kategoria</span>
+    </div>
+
+    <div class="timeup-box">
+      <div class="timeup-title">KONIEC CZASU!</div>
+      <p style="color:var(--muted); margin:10px 0 0;">Długopisy na stół. Gotowi na sprawdzenie?</p>
+    </div>
+
+    <button type="button" id="btn-show-result" class="btn-primary">POKAŻ WYNIK</button>
+    <button type="button" id="btn-timeup-skip" class="btn-cyan">Anuluj rundę / wylosuj inny utwór</button>
+  </section>
+
+  <!-- SCREEN 4: REVEAL & SCORING -->
+  <section id="screen-reveal" class="screen">
+    <div class="hud">
+      <span id="reveal-round">Runda 1</span>
+      <span id="reveal-cat-badge" class="tag" style="color:#fff;">Kategoria</span>
+    </div>
+
+    <div class="card">
+      <div class="track-header">
+        <img id="rev-cover" class="cover" alt="Okładka albumu" />
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase;">Wylosowany utwór</div>
+          <div id="rev-headline-title" style="font-size:1.15rem; font-weight:800;"></div>
+          <div id="rev-headline-artist" style="font-size:0.95rem; color:var(--cyan);"></div>
+        </div>
+      </div>
+
+      <div id="meta-grid" class="meta-grid"></div>
+
+      <div class="row" style="margin-top:4px;">
+        <button type="button" id="btn-bg-play" class="btn-spotify">Odtwarzaj dalej w tle</button>
+        <button type="button" id="btn-reveal-skip" class="btn-sm shrink">Inny utwór</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Kto odpowiedział poprawnie?</span>
+        <span class="tag">Cel: 21 pkt</span>
+      </div>
+      <div id="score-players-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <button type="button" id="btn-next-round" class="btn-primary">Zatwierdź i następna runda</button>
+  </section>
+
+  <!-- SCREEN 5: GAME OVER -->
+  <section id="screen-gameover" class="screen">
+    <div class="winner-card">
+      <div style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--amber);">KONIEC GRY (≥ 21 PKT)</div>
+      <h2 id="winner-names" style="font-size:2rem; margin-top:6px;"></h2>
+      <div id="winner-sub" style="color:var(--muted); margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Tabela końcowa</span></div>
+      <div id="final-standings" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <button type="button" id="btn-play-again" class="btn-primary">Nowa gra (ci sami gracze i playlista)</button>
+    <button type="button" id="btn-back-setup">Powrót do ustawień</button>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. STAŁE, KATEGORIE I DANE DEMO
+  ========================================================= */
+  const WIN_SCORE = 21;
+  const SCOPES = [
+    'playlist-read-private',
+    'playlist-read-collaborative',
+    'user-read-playback-state',
+    'user-modify-playback-state'
+  ].join(' ');
+
+  const CATEGORIES = {
+    before_after_2000: { id: 'before_after_2000', name: 'Przed / Po 2000', desc: 'Czy utwór wydano przed 2000 r., czy w 2000 r. lub później?', color: '#00f0ff' },
+    decade:            { id: 'decade',            name: 'Dekada',          desc: 'Podaj dekadę wydania (np. lata 90., 2000–2009)', color: '#9d4edd' },
+    year_4:            { id: 'year_4',            name: 'Rok ±4 lata',     desc: 'Podaj rok wydania z tolerancją ±4 lata', color: '#1db954' },
+    year_2:            { id: 'year_2',            name: 'Rok ±2 lata',     desc: 'Podaj rok wydania z tolerancją ±2 lata', color: '#ffb703' },
+    exact_year:        { id: 'exact_year',        name: 'Dokładny rok',    desc: 'Podaj dokładny rok wydania utworu', color: '#ff3b5c' },
+    artist:            { id: 'artist',            name: 'Wykonawca',       desc: 'Podaj nazwę artysty lub zespołu', color: '#ff2a85' },
+    title:             { id: 'title',             name: 'Tytuł',           desc: 'Podaj tytuł utworu', color: '#38bdf8' },
+    album:             { id: 'album',             name: 'Album',           desc: 'Podaj nazwę albumu (lub singla)', color: '#fb923c' }
+  };
+
+  const DIFFICULTIES = {
+    easy:   ['before_after_2000', 'decade', 'year_4', 'artist'],
+    medium: ['decade', 'year_2', 'artist', 'title'],
+    hard:   ['exact_year', 'year_2', 'artist', 'title', 'album']
+  };
+
+  const DEMO_TRACKS = [
+    { id: 'd1',  uri: 'demo:1',  name: 'Bohemian Rhapsody', artist: 'Queen', album: 'A Night at the Opera', year: 1975, duration_ms: 354000, cover: '' },
+    { id: 'd2',  uri: 'demo:2',  name: 'Billie Jean', artist: 'Michael Jackson', album: 'Thriller', year: 1982, duration_ms: 294000, cover: '' },
+    { id: 'd3',  uri: 'demo:3',  name: 'Smells Like Teen Spirit', artist: 'Nirvana', album: 'Nevermind', year: 1991, duration_ms: 301000, cover: '' },
+    { id: 'd4',  uri: 'demo:4',  name: 'In the End', artist: 'Linkin Park', album: 'Hybrid Theory', year: 2000, duration_ms: 216000, cover: '' },
+    { id: 'd5',  uri: 'demo:5',  name: 'Chop Suey!', artist: 'System Of A Down', album: 'Toxicity', year: 2001, duration_ms: 210000, cover: '' },
+    { id: 'd6',  uri: 'demo:6',  name: 'Seven Nation Army', artist: 'The White Stripes', album: 'Elephant', year: 2003, duration_ms: 231000, cover: '' },
+    { id: 'd7',  uri: 'demo:7',  name: 'Get Lucky', artist: 'Daft Punk, Pharrell Williams', album: 'Random Access Memories', year: 2013, duration_ms: 248000, cover: '' },
+    { id: 'd8',  uri: 'demo:8',  name: 'Blinding Lights', artist: 'The Weeknd', album: 'After Hours', year: 2020, duration_ms: 200000, cover: '' },
+    { id: 'd9',  uri: 'demo:9',  name: 'Take On Me', artist: 'a-ha', album: 'Hunting High and Low', year: 1985, duration_ms: 225000, cover: '' },
+    { id: 'd10', uri: 'demo:10', name: 'Bad Guy', artist: 'Billie Eilish', album: 'WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?', year: 2019, duration_ms: 194000, cover: '' },
+    { id: 'd11', uri: 'demo:11', name: 'Glory Box', artist: 'Portishead', album: 'Dummy', year: 1994, duration_ms: 306000, cover: '' },
+    { id: 'd12', uri: 'demo:12', name: 'Can You Feel My Heart', artist: 'Bring Me The Horizon', album: 'Sempiternal', year: 2013, duration_ms: 227000, cover: '' }
+  ];
+
+  /* =========================================================
+     2. STAN APLIKACJI
+  ========================================================= */
+  const state = {
+    mode: 'spotify', // 'spotify' | 'demo'
+    clientId: localStorage.getItem('sp_client_id') || '',
+    accessToken: localStorage.getItem('sp_access_token') || '',
+    refreshToken: localStorage.getItem('sp_refresh_token') || '',
+    expiresAt: Number(localStorage.getItem('sp_expires_at') || 0),
+    deviceId: localStorage.getItem('sp_device_id') || '',
+    playlistName: '',
+    tracks: [],
+    usedTrackIds: new Set(),
+    difficulty: 'easy',
+    roundDuration: 20,
+    players: JSON.parse(localStorage.getItem('hitster_players') || '["Gracz 1","Gracz 2"]').map(name => ({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()),
+      name,
+      score: 0,
+      scoredCategories: []
+    })),
+    round: 0,
+    currentCategory: null,
+    currentTrack: null,
+    selectedWinners: new Set(),
+    bgPlaying: false,
+    timerInterval: null,
+    wakeLock: null,
+    demoOscInterval: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const REDIRECT_URI = window.location.origin + window.location.pathname;
+
+  /* =========================================================
+     3. WEB AUDIO API (GONG / TYKANIE / DEMO SYNTH) + WIBRACJA + WAKE LOCK
+  ========================================================= */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, duration, type = 'sine', gainVal = 0.25, delay = 0) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  function playTick() { playTone(680, 0.04, 'triangle', 0.12); }
+
+  function playCategoryLocked() {
+    playTone(523.25, 0.14, 'triangle', 0.22, 0);
+    playTone(783.99, 0.25, 'triangle', 0.25, 0.11);
+  }
+
+  function playGong() {
+    ensureAudio();
+    // Wyraźny dwutonowy buzzer/gong kończący odliczanie
+    playTone(220, 0.75, 'sawtooth', 0.28, 0);
+    playTone(164.81, 0.9, 'square', 0.22, 0.02);
+    playTone(440, 0.6, 'triangle', 0.18, 0);
+  }
+
+  function playVictory() {
+    ensureAudio();
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.35, 'triangle', 0.25, i * 0.12));
+  }
+
+  function startDemoSynth() {
+    stopDemoSynth();
+    ensureAudio();
+    const notes = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+    let step = 0;
+    state.demoOscInterval = setInterval(() => {
+      const f = notes[(step * 2 + Math.floor(Math.random() * 2)) % notes.length];
+      playTone(f, 0.3, 'triangle', 0.09);
+      step++;
+    }, 380);
+  }
+
+  function stopDemoSynth() {
+    if (state.demoOscInterval) {
+      clearInterval(state.demoOscInterval);
+      state.demoOscInterval = null;
+    }
+  }
+
+  function vibrate(pattern) {
+    if ('vibrate' in navigator) navigator.vibrate(pattern);
+  }
+
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      state.wakeLock = await navigator.wakeLock.request('screen');
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    if (state.wakeLock) {
+      state.wakeLock.release().catch(() => {});
+      state.wakeLock = null;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !$('screen-setup').classList.contains('active')) {
+      requestWakeLock();
+    }
+  });
+
+  /* =========================================================
+     4. SPOTIFY OAUTH 2.0 PKCE + AUTO-REFRESH
+  ========================================================= */
+  function generateRandomString(length) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    const values = crypto.getRandomValues(new Uint8Array(length));
+    return Array.from(values, v => chars[v % chars.length]).join('');
+  }
+
+  async function sha256(plain) {
+    const data = new TextEncoder().encode(plain);
+    return crypto.subtle.digest('SHA-256', data);
+  }
+
+  function base64UrlEncode(buffer) {
+    return btoa(String.fromCharCode(...new Uint8Array(buffer)))
+      .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+  }
+
+  async function startSpotifyLogin() {
+    const clientId = $('client-id-input').value.trim();
+    if (!clientId) {
+      showGlobalAlert('Wklej Spotify Client ID przed logowaniem.', true);
+      return;
+    }
+    if (!window.crypto || !window.crypto.subtle) {
+      showGlobalAlert('Wymagane połączenie HTTPS (Web Crypto API niedostępne na niezabezpieczonym HTTP).', true);
+      return;
+    }
+
+    localStorage.setItem('sp_client_id', clientId);
+    state.clientId = clientId;
+
+    const verifier = generateRandomString(64);
+    const challenge = base64UrlEncode(await sha256(verifier));
+    localStorage.setItem('sp_code_verifier', verifier);
+
+    const params = new URLSearchParams({
+      response_type: 'code',
+      client_id: clientId,
+      scope: SCOPES,
+      code_challenge_method: 'S256',
+      code_challenge: challenge,
+      redirect_uri: REDIRECT_URI
+    });
+    window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+  }
+
+  async function handleOAuthCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const error = params.get('error');
+
+    if (error) {
+      showGlobalAlert(`Błąd autoryzacji Spotify: ${error}`, true);
+      window.history.replaceState({}, document.title, REDIRECT_URI);
+      return;
+    }
+    if (!code) return;
+
+    const verifier = localStorage.getItem('sp_code_verifier');
+    const clientId = localStorage.getItem('sp_client_id');
+    window.history.replaceState({}, document.title, REDIRECT_URI);
+
+    if (!verifier || !clientId) return;
+
+    try {
+      const res = await fetch('https://accounts.spotify.com/api/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: clientId,
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: REDIRECT_URI,
+          code_verifier: verifier
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error_description || data.error || 'Token exchange failed');
+      saveTokens(data);
+      state.mode = 'spotify';
+      await initLoggedInSpotify();
+    } catch (e) {
+      showGlobalAlert(`Błąd pobierania tokenu: ${e.message}`, true);
+    }
+  }
+
+  function saveTokens(data) {
+    state.accessToken = data.access_token;
+    if (data.refresh_token) state.refreshToken = data.refresh_token;
+    state.expiresAt = Date.now() + (data.expires_in * 1000);
+    localStorage.setItem('sp_access_token', state.accessToken);
+    localStorage.setItem('sp_refresh_token', state.refreshToken);
+    localStorage.setItem('sp_expires_at', String(state.expiresAt));
+  }
+
+  async function refreshAccessToken() {
+    if (!state.refreshToken || !state.clientId) return false;
+    const res = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: state.refreshToken,
+        client_id: state.clientId
+      })
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    saveTokens(data);
+    return true;
+  }
+
+  async function spotifyFetch(url, options = {}, retried = false) {
+    if (Date.now() > state.expiresAt - 60000) {
+      const ok = await refreshAccessToken();
+      if (!ok) throw new Error('Sesja Spotify wygasła — zaloguj się ponownie.');
+    }
+
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${state.accessToken}`,
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {})
+      }
+    });
+
+    if (res.status === 401 && !retried) {
+      const ok = await refreshAccessToken();
+      if (ok) return spotifyFetch(url, options, true);
+    }
+    if (res.status === 204) return null;
+
+    const text = await res.text();
+    const json = text ? JSON.parse(text) : null;
+    if (!res.ok) {
+      const msg = json?.error?.message || `HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+    return json;
+  }
+
+  function logoutSpotify() {
+    state.accessToken = '';
+    state.refreshToken = '';
+    state.expiresAt = 0;
+    localStorage.removeItem('sp_access_token');
+    localStorage.removeItem('sp_refresh_token');
+    localStorage.removeItem('sp_expires_at');
+    updateAuthUI();
+  }
+
+  /* =========================================================
+     5. SPOTIFY DATA & PLAYBACK CONTROL
+  ========================================================= */
+  async function initLoggedInSpotify() {
+    updateAuthUI();
+    try {
+      const me = await spotifyFetch('https://api.spotify.com/v1/me');
+      $('user-info').textContent = `Zalogowano: ${me.display_name || me.id} (${me.product || 'konto'})`;
+      if (me.product && me.product !== 'premium') {
+        showGlobalAlert('Uwaga: sterowanie odtwarzaniem wymaga konta Spotify Premium.', true);
+      }
+      await Promise.all([loadDevices(), loadUserPlaylists()]);
+    } catch (e) {
+      showGlobalAlert(`Błąd Spotify: ${e.message}`, true);
+    }
+  }
+
+  async function loadDevices() {
+    const sel = $('device-select');
+    sel.innerHTML = '<option value="">Szukanie urządzeń...</option>';
+    try {
+      const data = await spotifyFetch('https://api.spotify.com/v1/me/player/devices');
+      const devices = data?.devices || [];
+      if (!devices.length) {
+        sel.innerHTML = '<option value="">Brak aktywnych urządzeń Spotify</option>';
+        return;
+      }
+      sel.innerHTML = devices.map(d =>
+        `<option value="${d.id}" ${d.is_active || d.id === state.deviceId ? 'selected' : ''}>${escapeHtml(d.name)} (${d.type})${d.is_active ? ' ●' : ''}</option>`
+      ).join('');
+      state.deviceId = sel.value;
+      localStorage.setItem('sp_device_id', state.deviceId);
+    } catch (e) {
+      sel.innerHTML = '<option value="">Błąd pobierania urządzeń</option>';
+    }
+  }
+
+  async function loadUserPlaylists() {
+    const sel = $('playlist-select');
+    sel.innerHTML = '<option value="">Pobieranie playlist...</option>';
+    try {
+      let url = 'https://api.spotify.com/v1/me/playlists?limit=50';
+      const all = [];
+      while (url && all.length < 200) {
+        const data = await spotifyFetch(url);
+        all.push(...(data.items || []));
+        url = data.next;
+      }
+      if (!all.length) {
+        sel.innerHTML = '<option value="">Brak playlist na koncie</option>';
+        return;
+      }
+      sel.innerHTML = all.map(p => {
+        const tag = p.collaborative ? ' [Współtworzona]' : '';
+        return `<option value="${p.id}">${escapeHtml(p.name)}${tag} (${p.tracks?.total ?? 0})</option>`;
+      }).join('');
+    } catch (e) {
+      sel.innerHTML = '<option value="">Błąd pobierania playlist</option>';
+    }
+  }
+
+  function extractPlaylistId(input) {
+    const m = input.trim().match(/(?:playlist\/|spotify:playlist:)([a-zA-Z0-9]{22})/);
+    if (m) return m[1];
+    if (/^[a-zA-Z0-9]{22}$/.test(input.trim())) return input.trim();
+    return null;
+  }
+
+  async function fetchPlaylistTracks(playlistId) {
+    const status = $('playlist-status');
+    status.className = 'status-bar';
+    status.textContent = 'Pobieranie utworów z playlisty...';
+    status.classList.remove('hidden');
+
+    try {
+      const meta = await spotifyFetch(`https://api.spotify.com/v1/playlists/${playlistId}?fields=name`);
+      let url = `https://api.spotify.com/v1/playlists/${playlistId}/tracks?limit=100&fields=items(is_local,track(id,uri,name,duration_ms,artists(name),album(name,release_date,images))),next`;
+      const rawTracks = [];
+
+      while (url) {
+        const data = await spotifyFetch(url);
+        for (const item of (data.items || [])) {
+          const t = item.track;
+          if (!t || item.is_local || !t.uri || !t.album?.release_date) continue;
+          const year = parseInt(t.album.release_date.slice(0, 4), 10);
+          if (Number.isNaN(year)) continue;
+          rawTracks.push({
+            id: t.id,
+            uri: t.uri,
+            name: t.name,
+            artist: (t.artists || []).map(a => a.name).join(', '),
+            album: t.album.name || 'Brak danych',
+            year,
+            duration_ms: t.duration_ms || 180000,
+            cover: t.album.images?.[0]?.url || ''
+          });
+        }
+        url = data.next;
+      }
+
+      // Deduplikacja po ID utworu
+      const uniqueMap = new Map(rawTracks.map(t => [t.id, t]));
+      state.tracks = Array.from(uniqueMap.values());
+      state.usedTrackIds.clear();
+      state.playlistName = meta?.name || 'Playlista Spotify';
+
+      $('track-count-badge').textContent = `${state.tracks.length} utworów`;
+      status.className = 'status-bar ok';
+      status.textContent = `Wczytano "${state.playlistName}" (${state.tracks.length} unikalnych utworów z rokiem wydania).`;
+    } catch (e) {
+      status.className = 'status-bar error';
+      status.textContent = `Błąd wczytywania playlisty: ${e.message}`;
+    }
+  }
+
+  async function spotifyPlayTrack(track, startMs) {
+    if (state.mode === 'demo') {
+      startDemoSynth();
+      return;
+    }
+    const q = state.deviceId ? `?device_id=${encodeURIComponent(state.deviceId)}` : '';
+    await spotifyFetch(`https://api.spotify.com/v1/me/player/play${q}`, {
+      method: 'PUT',
+      body: JSON.stringify({ uris: [track.uri], position_ms: startMs })
+    });
+  }
+
+  async function spotifyResume() {
+    if (state.mode === 'demo') {
+      startDemoSynth();
+      return;
+    }
+    const q = state.deviceId ? `?device_id=${encodeURIComponent(state.deviceId)}` : '';
+    await spotifyFetch(`https://api.spotify.com/v1/me/player/play${q}`, { method: 'PUT' });
+  }
+
+  async function spotifyPause() {
+    if (state.mode === 'demo') {
+      stopDemoSynth();
+      return;
+    }
+    try {
+      const q = state.deviceId ? `?device_id=${encodeURIComponent(state.deviceId)}` : '';
+      await spotifyFetch(`https://api.spotify.com/v1/me/player/pause${q}`, { method: 'PUT' });
+    } catch (_) {}
+  }
+
+  /* =========================================================
+     6. LOGIKA GRY (LOSOWANIE, TIMER, PUNKTY, KONIEC GRY)
+  ========================================================= */
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(screenId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function showGlobalAlert(msg, isError = false) {
+    const el = $('global-alert');
+    el.textContent = msg;
+    el.className = `status-bar ${isError ? 'error' : 'ok'}`;
+    el.classList.remove('hidden');
+  }
+
+  function pickRandomTrack() {
+    const available = state.tracks.filter(t => !state.usedTrackIds.has(t.id));
+    if (!available.length) return null;
+    const track = available[Math.floor(Math.random() * available.length)];
+    state.usedTrackIds.add(track.id);
+    return track;
+  }
+
+  function computeStartMs(track) {
+    const clipMs = state.roundDuration * 1000;
+    const dur = track.duration_ms || 180000;
+    if (dur <= clipMs + 3000) return 0;
+    const ratio = 0.25 + Math.random() * 0.35; // 25% - 60%
+    let pos = Math.floor(dur * ratio);
+    if (dur - pos < clipMs + 2000) {
+      pos = Math.max(0, dur - clipMs - 2000);
+    }
+    return pos;
+  }
+
+  function startNewGame() {
+    ensureAudio();
+    if (!state.tracks.length) {
+      showGlobalAlert('Najpierw wczytaj playlistę (lub włącz Tryb Demo).', true);
+      return;
+    }
+    if (!state.players.length) {
+      showGlobalAlert('Dodaj co najmniej jednego gracza.', true);
+      return;
+    }
+    if (state.mode === 'spotify' && !state.deviceId) {
+      showGlobalAlert('Wybierz aktywne urządzenie Spotify Connect (kliknij Odśwież).', true);
+      return;
+    }
+
+    state.round = 0;
+    state.usedTrackIds.clear();
+    state.players.forEach(p => { p.score = 0; p.scoredCategories = []; });
+    $('global-alert').classList.add('hidden');
+    requestWakeLock();
+    startRound();
+  }
+
+  function startRound() {
+    clearRoundTimer();
+    spotifyPause();
+    state.bgPlaying = false;
+    state.round++;
+    state.selectedWinners.clear();
+
+    const availableCount = state.tracks.length - state.usedTrackIds.size;
+    if (availableCount <= 0) {
+      if (confirm('Wszystkie utwory z playlisty zostały już zagrane. Zresetować pulę utworów i grać dalej?')) {
+        state.usedTrackIds.clear();
+      } else {
+        endGameUI();
+        return;
+      }
+    }
+
+    showScreen('screen-play');
+    $('play-error').classList.add('hidden');
+    $('playing-panel').classList.add('hidden');
+    $('hud-round').textContent = `Runda ${state.round}`;
+    $('hud-pool').textContent = `Pula: ${state.tracks.length - state.usedTrackIds.size}/${state.tracks.length}`;
+
+    spinCategoryAnimation();
+  }
+
+  function spinCategoryAnimation() {
+    const poolIds = DIFFICULTIES[state.difficulty];
+    const banner = $('cat-banner');
+    $('cat-state-label').textContent = 'Losowanie kategorii...';
+    $('cat-desc').textContent = '';
+
+    let ticks = 0;
+    const maxTicks = 16;
+    const interval = setInterval(() => {
+      const cat = CATEGORIES[poolIds[Math.floor(Math.random() * poolIds.length)]];
+      banner.style.setProperty('--cat-color', cat.color);
+      $('cat-name').textContent = cat.name;
+      playTick();
+      ticks++;
+
+      if (ticks >= maxTicks) {
+        clearInterval(interval);
+        const finalCat = CATEGORIES[poolIds[Math.floor(Math.random() * poolIds.length)]];
+        state.currentCategory = finalCat;
+        banner.style.setProperty('--cat-color', finalCat.color);
+        $('cat-state-label').textContent = 'Wylosowana kategoria';
+        $('cat-name').textContent = finalCat.name;
+        $('cat-desc').textContent = finalCat.desc;
+        playCategoryLocked();
+        vibrate(80);
+
+        setTimeout(() => launchTrackPlayback(), 1300);
+      }
+    }, 95);
+  }
+
+  async function launchTrackPlayback() {
+    clearRoundTimer();
+    const track = pickRandomTrack();
+    if (!track) {
+      showPlayError('Brak pozostałych utworów na playliście.');
+      return;
+    }
+    state.currentTrack = track;
+    $('hud-pool').textContent = `Pula: ${state.tracks.length - state.usedTrackIds.size}/${state.tracks.length}`;
+    $('play-error').classList.add('hidden');
+    $('playing-panel').classList.remove('hidden');
+
+    const startMs = computeStartMs(track);
+    try {
+      await spotifyPlayTrack(track, startMs);
+      startCountdownTimer();
+    } catch (e) {
+      showPlayError(`Nie udało się uruchomić utworu: ${e.message}. Otwórz Spotify na telefonie i kliknij "Pomiń / inny utwór".`);
+    }
+  }
+
+  function showPlayError(msg) {
+    const el = $('play-error');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function startCountdownTimer() {
+    clearRoundTimer();
+    const totalMs = state.roundDuration * 1000;
+    const endTime = Date.now() + totalMs;
+    const circumference = 2 * Math.PI * 92;
+    const arc = $('timer-arc');
+    arc.style.strokeDasharray = String(circumference);
+    arc.style.strokeDashoffset = '0';
+    arc.style.stroke = 'var(--pink)';
+    $('timer-text').textContent = String(state.roundDuration);
+
+    state.timerInterval = setInterval(() => {
+      const remMs = Math.max(0, endTime - Date.now());
+      const remSec = Math.ceil(remMs / 1000);
+      $('timer-text').textContent = String(remSec);
+
+      const progress = remMs / totalMs;
+      arc.style.strokeDashoffset = String(circumference * (1 - progress));
+      if (remSec <= 5) arc.style.stroke = 'var(--red)';
+
+      if (remMs <= 0) {
+        finishCountdown();
+      }
+    }, 100);
+  }
+
+  function clearRoundTimer() {
+    if (state.timerInterval) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+    }
+  }
+
+  async function finishCountdown() {
+    clearRoundTimer();
+    await spotifyPause();
+    playGong();
+    vibrate([260, 80, 260, 80, 420]);
+
+    $('timeup-round').textContent = `Runda ${state.round}`;
+    $('timeup-cat').textContent = state.currentCategory.name;
+    showScreen('screen-timeup');
+  }
+
+  function showRevealScreen() {
+    const t = state.currentTrack;
+    const cat = state.currentCategory;
+    const decadeStart = Math.floor(t.year / 10) * 10;
+    const decadeStr = `${decadeStart}–${decadeStart + 9} (lata ${String(decadeStart).slice(2)}.)`;
+    const ba2000 = t.year < 2000 ? 'Przed 2000' : '2000 lub później';
+
+    $('reveal-round').textContent = `Runda ${state.round}`;
+    const badge = $('reveal-cat-badge');
+    badge.textContent = cat.name;
+    badge.style.borderColor = cat.color;
+    badge.style.color = cat.color;
+
+    const coverEl = $('rev-cover');
+    if (t.cover) {
+      coverEl.src = t.cover;
+      coverEl.style.display = 'block';
+    } else {
+      coverEl.src = './icon.svg';
+      coverEl.style.display = 'block';
+    }
+
+    $('rev-headline-title').textContent = t.name;
+    $('rev-headline-artist').textContent = t.artist;
+
+    // Karty metadanych z podświetleniem aktywnej kategorii
+    const items = [
+      { id: 'exact_year',        label: 'Rok wydania',     val: String(t.year) },
+      { id: 'decade',            label: 'Dekada',          val: decadeStr },
+      { id: 'before_after_2000', label: 'Przed / Po 2000', val: ba2000 },
+      { id: 'year_2',            label: 'Zakres ±2 lata',  val: `${t.year - 2} – ${t.year + 2}` },
+      { id: 'year_4',            label: 'Zakres ±4 lata',  val: `${t.year - 4} – ${t.year + 4}` },
+      { id: 'artist',            label: 'Wykonawca',       val: t.artist, full: true },
+      { id: 'title',             label: 'Tytuł',           val: t.name, full: true },
+      { id: 'album',             label: 'Album',           val: t.album, full: true }
+    ];
+
+    $('meta-grid').innerHTML = items.map(it => {
+      const isHL = it.id === cat.id;
+      return `
+        <div class="meta-item ${it.full ? 'full' : ''} ${isHL ? 'highlight' : ''}" style="--cat-color:${cat.color}">
+          <div class="meta-k">${it.label}${isHL ? ' ★ AKTYWNA' : ''}</div>
+          <div class="meta-v">${escapeHtml(it.val)}</div>
+        </div>
+      `;
+    }).join('');
+
+    state.bgPlaying = false;
+    $('btn-bg-play').textContent = 'Odtwarzaj dalej w tle';
+    renderScorePlayers();
+    showScreen('screen-reveal');
+  }
+
+  function renderScorePlayers() {
+    const catId = state.currentCategory.id;
+    $('score-players-list').innerHTML = state.players.map(p => {
+      const isNewCat = !p.scoredCategories.includes(catId);
+      const ptsToAdd = isNewCat ? 3 : 1;
+      const checked = state.selectedWinners.has(p.id);
+      const dots = p.scoredCategories.map(cid =>
+        `<span class="dot" style="background:${CATEGORIES[cid]?.color || '#fff'}" title="${CATEGORIES[cid]?.name || cid}"></span>`
+      ).join('');
+
+      return `
+        <div class="score-player ${checked ? 'checked' : ''}" data-pid="${p.id}">
+          <div>
+            <div style="font-weight:800; font-size:1rem;">${escapeHtml(p.name)}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">Aktualnie: <strong>${p.score} / ${WIN_SCORE}</strong> pkt</div>
+            <div class="dots">${dots}</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="badge-pts ${isNewCat ? '' : 'repeat'}">+${ptsToAdd} pkt ${isNewCat ? '(nowa)' : ''}</span>
+            <div style="font-size:0.75rem; color:${checked ? 'var(--green)' : 'var(--muted)'}; margin-top:4px;">
+              ${checked ? '✓ Zaznaczono' : 'Kliknij, aby przyznać'}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function commitScoresAndContinue() {
+    const catId = state.currentCategory.id;
+    for (const p of state.players) {
+      if (state.selectedWinners.has(p.id)) {
+        const isNew = !p.scoredCategories.includes(catId);
+        p.score += isNew ? 3 : 1;
+        if (isNew) p.scoredCategories.push(catId);
+      }
+    }
+
+    spotifyPause();
+    const qualifiers = state.players.filter(p => p.score >= WIN_SCORE);
+    if (qualifiers.length > 0) {
+      endGameUI();
+    } else {
+      startRound();
+    }
+  }
+
+  function endGameUI() {
+    clearRoundTimer();
+    spotifyPause();
+    playVictory();
+    vibrate([150, 70, 150, 70, 350]);
+
+    const sorted = [...state.players].sort((a, b) => b.score - a.score);
+    const winners = sorted.filter(p => p.score >= WIN_SCORE);
+    const topScore = sorted[0]?.score ?? 0;
+    const leaders = winners.length ? winners.filter(p => p.score === winners[0].score) : sorted.filter(p => p.score === topScore);
+
+    $('winner-names').textContent = leaders.map(p => p.name).join(' & ');
+    $('winner-sub').textContent = winners.length > 1 && winners.length !== leaders.length
+      ? `Próg ${WIN_SCORE} pkt przekroczyli też: ${winners.filter(w => !leaders.includes(w)).map(w => `${w.name} (${w.score})`).join(', ')}`
+      : `Wygrana z wynikiem ${leaders[0]?.score ?? 0} pkt po ${state.round} rundach`;
+
+    $('final-standings').innerHTML = sorted.map((p, idx) => {
+      const dots = p.scoredCategories.map(cid =>
+        `<span class="dot" style="background:${CATEGORIES[cid]?.color || '#fff'}"></span>`
+      ).join('');
+      return `
+        <div class="player-chip">
+          <div>
+            <strong>#${idx + 1} ${escapeHtml(p.name)}</strong>
+            <div class="dots">${dots}</div>
+          </div>
+          <strong style="font-size:1.15rem; color:${p.score >= WIN_SCORE ? 'var(--amber)' : 'var(--text)'};">${p.score} pkt</strong>
+        </div>
+      `;
+    }).join('');
+
+    showScreen('screen-gameover');
+  }
+
+  /* =========================================================
+     7. RENDERING UI I ZDARZENIA
+  ========================================================= */
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function updateAuthUI() {
+    const loggedIn = Boolean(state.accessToken) && state.mode === 'spotify';
+    $('auth-logged-out').classList.toggle('hidden', loggedIn);
+    $('auth-logged-in').classList.toggle('hidden', !loggedIn);
+    const badge = $('auth-badge');
+    if (state.mode === 'demo') {
+      badge.textContent = 'Tryb Demo';
+      badge.style.color = 'var(--cyan)';
+    } else if (loggedIn) {
+      badge.textContent = 'Połączono';
+      badge.style.color = 'var(--green)';
+    } else {
+      badge.textContent = 'Niepołączono';
+      badge.style.color = 'var(--muted)';
+    }
+  }
+
+  function renderDifficultyPreview() {
+    const ids = DIFFICULTIES[state.difficulty];
+    $('diff-categories-preview').innerHTML = ids.map(id => {
+      const c = CATEGORIES[id];
+      return `<span class="tag" style="border-color:${c.color}; color:${c.color};">${c.name}</span>`;
+    }).join('');
+  }
+
+  function renderSetupPlayers() {
+    localStorage.setItem('hitster_players', JSON.stringify(state.players.map(p => p.name)));
+    $('players-list').innerHTML = state.players.map(p => `
+      <div class="player-chip">
+        <span>${escapeHtml(p.name)}</span>
+        <button type="button" class="btn-danger btn-sm" data-del-player="${p.id}">Usuń</button>
+      </div>
+    `).join('');
+  }
+
+  // Inicjalizacja pól
+  $('client-id-input').value = state.clientId;
+  $('redirect-uri-display').value = REDIRECT_URI;
+  renderDifficultyPreview();
+  renderSetupPlayers();
+  updateAuthUI();
+
+  // Zdarzenia: Setup
+  $('btn-copy-uri').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(REDIRECT_URI);
+      $('btn-copy-uri').textContent = 'Skopiowano';
+      setTimeout(() => $('btn-copy-uri').textContent = 'Kopiuj', 1500);
+    } catch (_) {
+      $('redirect-uri-display').select();
+    }
+  });
+
+  $('btn-login-spotify').addEventListener('click', startSpotifyLogin);
+  $('btn-logout').addEventListener('click', logoutSpotify);
+  $('btn-refresh-devices').addEventListener('click', loadDevices);
+
+  $('device-select').addEventListener('change', (e) => {
+    state.deviceId = e.target.value;
+    localStorage.setItem('sp_device_id', state.deviceId);
+  });
+
+  $('btn-demo-mode').addEventListener('click', () => {
+    ensureAudio();
+    state.mode = 'demo';
+    state.tracks = [...DEMO_TRACKS];
+    state.usedTrackIds.clear();
+    state.playlistName = 'Demo Hitster (12 utworów)';
+    $('track-count-badge').textContent = `${state.tracks.length} utworów`;
+    const st = $('playlist-status');
+    st.className = 'status-bar ok';
+    st.textContent = 'Aktywowano Tryb Demo (12 utworów + syntezator testowy Web Audio). Możesz przetestować pełną rozgrywkę.';
+    st.classList.remove('hidden');
+    updateAuthUI();
+  });
+
+  $('btn-load-selected-pl').addEventListener('click', () => {
+    const id = $('playlist-select').value;
+    if (!id) return;
+    state.mode = 'spotify';
+    fetchPlaylistTracks(id);
+  });
+
+  $('btn-load-link-pl').addEventListener('click', () => {
+    if (!state.accessToken) {
+      showGlobalAlert('Zaloguj się przez Spotify, aby pobrać utwory z linku playlisty.', true);
+      return;
+    }
+    const id = extractPlaylistId($('playlist-link-input').value);
+    if (!id) {
+      showGlobalAlert('Nieprawidłowy link lub URI playlisty Spotify.', true);
+      return;
+    }
+    state.mode = 'spotify';
+    fetchPlaylistTracks(id);
+  });
+
+  $('difficulty-group').addEventListener('click', (e) => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    document.querySelectorAll('#difficulty-group .pill').forEach(el => el.classList.remove('selected'));
+    pill.classList.add('selected');
+    state.difficulty = pill.dataset.diff;
+    renderDifficultyPreview();
+  });
+
+  $('duration-slider').addEventListener('input', (e) => {
+    state.roundDuration = Number(e.target.value);
+    $('duration-label').textContent = `${state.roundDuration} s`;
+  });
+
+  function addPlayer() {
+    const input = $('player-name-input');
+    const name = input.value.trim();
+    if (!name) return;
+    state.players.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      name,
+      score: 0,
+      scoredCategories: []
+    });
+    input.value = '';
+    renderSetupPlayers();
+  }
+
+  $('btn-add-player').addEventListener('click', addPlayer);
+  $('player-name-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addPlayer(); });
+
+  $('players-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del-player]');
+    if (!btn) return;
+    state.players = state.players.filter(p => p.id !== btn.dataset.delPlayer);
+    renderSetupPlayers();
+  });
+
+  $('btn-start-game').addEventListener('click', startNewGame);
+
+  // Zdarzenia: Play / TimeUp / Reveal / GameOver
+  $('btn-abort-game').addEventListener('click', () => {
+    if (!confirm('Zakończyć bieżącą rozgrywkę i wrócić do ustawień?')) return;
+    clearRoundTimer();
+    spotifyPause();
+    releaseWakeLock();
+    showScreen('screen-setup');
+  });
+
+  $('btn-skip-track').addEventListener('click', () => {
+    clearRoundTimer();
+    spotifyPause();
+    launchTrackPlayback();
+  });
+
+  $('btn-force-stop').addEventListener('click', finishCountdown);
+
+  $('btn-show-result').addEventListener('click', showRevealScreen);
+
+  $('btn-timeup-skip').addEventListener('click', () => {
+    showScreen('screen-play');
+    launchTrackPlayback();
+  });
+
+  $('btn-reveal-skip').addEventListener('click', () => {
+    spotifyPause();
+    showScreen('screen-play');
+    launchTrackPlayback();
+  });
+
+  $('btn-bg-play').addEventListener('click', async () => {
+    const btn = $('btn-bg-play');
+    try {
+      if (!state.bgPlaying) {
+        await spotifyResume();
+        state.bgPlaying = true;
+        btn.textContent = 'Pauzuj muzykę';
+      } else {
+        await spotifyPause();
+        state.bgPlaying = false;
+        btn.textContent = 'Odtwarzaj dalej w tle';
+      }
+    } catch (e) {
+      alert(`Błąd odtwarzania: ${e.message}`);
+    }
+  });
+
+  $('score-players-list').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-pid]');
+    if (!row) return;
+    const pid = row.dataset.pid;
+    if (state.selectedWinners.has(pid)) state.selectedWinners.delete(pid);
+    else state.selectedWinners.add(pid);
+    renderScorePlayers();
+  });
+
+  $('btn-next-round').addEventListener('click', commitScoresAndContinue);
+
+  $('btn-play-again').addEventListener('click', startNewGame);
+  $('btn-back-setup').addEventListener('click', () => {
+    releaseWakeLock();
+    showScreen('screen-setup');
+  });
+
+  // Rejestracja Service Worker + start OAuth
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  (async function boot() {
+    await handleOAuthCallback();
+    if (state.accessToken && state.mode === 'spotify') {
+      await initLoggedInSpotify();
+    }
+  })();
+})();
+</script>
+</body>
+</html>
